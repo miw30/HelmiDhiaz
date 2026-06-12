@@ -1,0 +1,169 @@
+
+<style>
+  #game-wrap { padding: 1.5rem 0; font-family: var(--font-sans); }
+  #header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px; }
+  .stat-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 16px; text-align: center; min-width: 70px; }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); }
+  .stat-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; margin: 0 auto; }
+  .card { aspect-ratio: 1; border-radius: var(--border-radius-md); cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform 0.35s ease; }
+  .card.flipped { transform: rotateY(180deg); }
+  .card.matched { transform: rotateY(180deg); opacity: 0.6; pointer-events: none; }
+  .card-face { position: absolute; width: 100%; height: 100%; border-radius: var(--border-radius-md); backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border: 0.5px solid var(--color-border-tertiary); }
+  .card-back { background: var(--color-background-secondary); font-size: 22px; }
+  .card-front { background: var(--color-background-primary); font-size: 28px; transform: rotateY(180deg); }
+  #msg { text-align: center; margin: 1.25rem 0 0.5rem; font-size: 15px; color: var(--color-text-secondary); min-height: 22px; }
+  #win-banner { display: none; background: var(--color-background-success); border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-lg); padding: 1.25rem; text-align: center; margin-top: 1rem; }
+  #win-banner p { margin: 0 0 10px; font-size: 16px; color: var(--color-text-success); font-weight: 500; }
+  #controls { display: flex; gap: 10px; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+  select { font-size: 13px; padding: 6px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  button { font-size: 13px; padding: 6px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+  button:hover { background: var(--color-background-secondary); }
+  #difficulty-label { font-size: 12px; color: var(--color-text-secondary); align-self: center; }
+</style>
+
+<div id="game-wrap">
+  <div id="header">
+    <div style="display:flex;gap:10px;">
+      <div class="stat-box"><div class="stat-label">langkah</div><div class="stat-val" id="moves">0</div></div>
+      <div class="stat-box"><div class="stat-label">cocok</div><div class="stat-val" id="matched-count">0</div></div>
+      <div class="stat-box"><div class="stat-label">waktu</div><div class="stat-val" id="timer">0s</div></div>
+    </div>
+    <div id="controls">
+      <span id="difficulty-label">Kesulitan:</span>
+      <select id="diff-select">
+        <option value="easy">Mudah (4×3)</option>
+        <option value="medium" selected>Sedang (4×4)</option>
+        <option value="hard">Sulit (5×4)</option>
+      </select>
+      <button id="restart-btn">Mulai Ulang</button>
+    </div>
+  </div>
+
+  <div id="board"></div>
+  <div id="msg">Klik kartu untuk mulai bermain!</div>
+  <div id="win-banner">
+    <p id="win-text">Selamat! Kamu berhasil!</p>
+    <button id="play-again-btn">Main Lagi</button>
+  </div>
+</div>
+
+<script>
+const EMOJIS = ['🍎','🍊','🍋','🍇','🍓','🍑','🍍','🥝','🍒','🫐'];
+const ALL_EMOJIS_HARD = ['🍎','🍊','🍋','🍇','🍓','🍑','🍍','🥝','🍒','🫐'];
+
+let state = { cards: [], flipped: [], matched: 0, moves: 0, locked: false, timer: 0, timerID: null, started: false, total: 0 };
+
+function getDimensions() {
+  const d = document.getElementById('diff-select').value;
+  if (d === 'easy') return { cols: 4, pairs: 6 };
+  if (d === 'hard') return { cols: 5, pairs: 10 };
+  return { cols: 4, pairs: 8 };
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startTimer() {
+  if (state.timerID) clearInterval(state.timerID);
+  state.timerID = setInterval(() => {
+    state.timer++;
+    document.getElementById('timer').textContent = state.timer + 's';
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerID);
+  state.timerID = null;
+}
+
+function initGame() {
+  stopTimer();
+  const { cols, pairs } = getDimensions();
+  const emojis = shuffle([...ALL_EMOJIS_HARD]).slice(0, pairs);
+  const deck = shuffle([...emojis, ...emojis]);
+
+  state = { cards: deck, flipped: [], matched: 0, moves: 0, locked: false, timer: 0, timerID: null, started: false, total: pairs };
+
+  document.getElementById('moves').textContent = 0;
+  document.getElementById('matched-count').textContent = 0;
+  document.getElementById('timer').textContent = '0s';
+  document.getElementById('msg').textContent = 'Klik kartu untuk mulai bermain!';
+  document.getElementById('win-banner').style.display = 'none';
+
+  const board = document.getElementById('board');
+  board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  board.innerHTML = '';
+
+  deck.forEach((emoji, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = i;
+    card.dataset.emoji = emoji;
+    card.innerHTML = `<div class="card-face card-back">🎴</div><div class="card-face card-front">${emoji}</div>`;
+    card.addEventListener('click', () => onCardClick(card));
+    board.appendChild(card);
+  });
+}
+
+function onCardClick(card) {
+  if (state.locked) return;
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+  if (!state.started) {
+    state.started = true;
+    startTimer();
+  }
+
+  card.classList.add('flipped');
+  state.flipped.push(card);
+
+  if (state.flipped.length === 2) {
+    state.locked = true;
+    state.moves++;
+    document.getElementById('moves').textContent = state.moves;
+
+    const [a, b] = state.flipped;
+    if (a.dataset.emoji === b.dataset.emoji) {
+      setTimeout(() => {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        state.matched++;
+        state.flipped = [];
+        state.locked = false;
+        document.getElementById('matched-count').textContent = state.matched;
+        document.getElementById('msg').textContent = '✓ Cocok! Terus semangat!';
+        if (state.matched === state.total) onWin();
+      }, 500);
+    } else {
+      document.getElementById('msg').textContent = 'Belum cocok, coba lagi!';
+      setTimeout(() => {
+        a.classList.remove('flipped');
+        b.classList.remove('flipped');
+        state.flipped = [];
+        state.locked = false;
+        document.getElementById('msg').textContent = 'Temukan pasangan yang cocok!';
+      }, 900);
+    }
+  }
+}
+
+function onWin() {
+  stopTimer();
+  const banner = document.getElementById('win-banner');
+  banner.style.display = 'block';
+  document.getElementById('win-text').textContent = `Selamat! Semua cocok dalam ${state.moves} langkah & ${state.timer} detik!`;
+  document.getElementById('msg').textContent = '';
+}
+
+document.getElementById('restart-btn').addEventListener('click', initGame);
+document.getElementById('play-again-btn').addEventListener('click', initGame);
+document.getElementById('diff-select').addEventListener('change', initGame);
+
+initGame();
+</script>

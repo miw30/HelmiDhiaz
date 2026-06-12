@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji Memory Card Game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Emoji Memory Card Game</h1>
+
+<div id="header">
+  <div style="display:flex;gap:10px;">
+    <div class="stat-box"><div class="stat-label">langkah</div><div class="stat-val" id="moves">0</div></div>
+    <div class="stat-box"><div class="stat-label">cocok</div><div class="stat-val" id="matched-count">0</div></div>
+    <div class="stat-box"><div class="stat-label">waktu</div><div class="stat-val" id="timer">0s</div></div>
+  </div>
+  <div id="controls">
+    <select id="diff-select">
+      <option value="easy">Mudah (4×3)</option>
+      <option value="medium" selected>Sedang (4×4)</option>
+      <option value="hard">Sulit (5×4)</option>
+    </select>
+    <button id="restart-btn">Mulai Ulang</button>
+  </div>
+</div>
+
+<div id="board"></div>
+<div id="msg">Klik kartu untuk mulai bermain!</div>
+<div id="win-banner">
+  <p id="win-text">Selamat! Kamu berhasil!</p>
+  <button id="play-again-btn">Main Lagi</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

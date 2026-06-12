@@ -1,0 +1,88 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  #header { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 500px; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px; }
+  .stat-box { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 8px 16px; text-align: center; min-width: 70px; }
+  .stat-label { font-size: 11px; color: #888; }
+  .stat-val { font-size: 20px; font-weight: 500; color: #1a1a1a; }
+  #controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 0.5px solid rgba(0,0,0,0.2);
+    background: #fff;
+    color: #1a1a1a;
+    cursor: pointer;
+  }
+  button:hover { background: #f0efeb; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 440px;
+    width: 100%;
+  }
+  .card {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  
+  /* DIUBAH: Kartu yang cocok tetap mempertahankan efek rotasi (terbuka) dan tidak menjadi transparan */
+  .card.matched { transform: rotateY(180deg); pointer-events: none; }
+  
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.5px solid rgba(0,0,0,0.1);
+  }
+  .card-back { background: #e8e6e0; font-size: 22px; }
+  .card-front { background: #fff; font-size: 28px; transform: rotateY(180deg); }
+  #msg { text-align: center; margin: 1.25rem 0 0.5rem; font-size: 14px; color: #888; min-height: 20px; width: 100%; max-width: 440px; }
+  #win-banner {
+    display: none;
+    background: #eaf3de;
+    border: 0.5px solid #639922;
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-top: 1rem;
+    width: 100%;
+    max-width: 440px;
+  }
+  #win-banner p { margin: 0 0 10px; font-size: 15px; color: #3b6d11; font-weight: 500; }
+  #play-again-btn {
+    border: 0.5px solid #639922;
+    background: transparent;
+    border-radius: 8px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: #3b6d11;
+    cursor: pointer;
+  }
+  #play-again-btn:hover { background: #c0dd97; }
